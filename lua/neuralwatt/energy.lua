@@ -115,7 +115,7 @@ function M.format_energy(joules)
     return string.format("%.2f kJ", joules / 1000)
   end
   if magnitude >= 1 then
-    return string.format("%.2f J", joules)
+    return string.format("%.0f J", joules)
   end
   return string.format("%.3f J", joules)
 end

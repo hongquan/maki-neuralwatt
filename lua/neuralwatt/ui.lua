@@ -34,7 +34,7 @@ function M.status_text(state)
   local data = state.data
   if data then
     local latest = data.latest and data.latest.energy_joules or nil
-    local text = "NW " .. energy.format_energy(latest) .. " | " .. energy.format_energy(data.energy_joules) .. " total"
+    local text = "NW⚡ " .. energy.format_energy(latest) .. " | Σ " .. energy.format_energy(data.energy_joules)
     if data.stale then
       text = text .. " ..."
     end
