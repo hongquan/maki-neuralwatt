@@ -1,0 +1,7 @@
+providers = ["neuralwatt"]
+
+[permissions]
+net = true
+env = true
+fs_read = true
+net_hosts = ["api.neuralwatt.com"]
