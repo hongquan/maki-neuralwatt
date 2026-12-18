@@ -4,7 +4,10 @@ local M = {}
 
 local SEGMENT_ID = "energy"
 local RECENT_TURNS = 10
+local PROVIDER_SLUG = "neuralwatt"
 local board = nil
+local current_provider = {}
+local switch_pending = {}
 
 local function format_tokens(value)
   if type(value) ~= "number" then
@@ -100,7 +103,48 @@ function M.detail_lines(state)
   return lines
 end
 
-local function publish(session_id, state)
+local function provider_from_spec(spec)
+  if type(spec) ~= "string" then
+    return nil
+  end
+  local slug = spec:match("^([^/]+)/")
+  if slug == nil or slug == "" then
+    return nil
+  end
+  return slug
+end
+
+local function session_provider(session_id)
+  if type(session_id) ~= "string" or session_id == "" then
+    return nil
+  end
+  local ok, snapshot = pcall(maki.session.read, { session = session_id })
+  if not ok then
+    return nil
+  end
+  local model = type(snapshot) == "table" and snapshot.model or nil
+  return provider_from_spec(model)
+end
+
+local function preferred_provider(session_id)
+  if current_provider[session_id] ~= nil then
+    return current_provider[session_id]
+  end
+  return session_provider(session_id)
+end
+
+local function using_neuralwatt(session_id)
+  if switch_pending[session_id] then
+    return true
+  end
+  return preferred_provider(session_id) == PROVIDER_SLUG
+end
+
+local function publish(session_id, state, respect_provider)
+  if respect_provider and not using_neuralwatt(session_id) then
+    maki.ui.status_segment({ id = SEGMENT_ID, session = session_id, remove = true })
+    return
+  end
   local text = M.status_text(state)
   if text then
     maki.ui.status_segment({ id = SEGMENT_ID, session = session_id, text = text })
@@ -116,7 +160,7 @@ local function render()
 end
 
 function M.update(session_id, state)
-  publish(session_id, state)
+  publish(session_id, state, true)
   if board and board.session_id == session_id then
     board.state = state
     render()
@@ -125,9 +169,57 @@ end
 
 function M.clear(session_id)
   maki.ui.status_segment({ id = SEGMENT_ID, session = session_id, remove = true })
+  current_provider[session_id] = nil
+  switch_pending[session_id] = nil
   if board and board.session_id == session_id then
     board = nil
   end
+end
+
+function M.model_changed(session_id, model)
+  if type(session_id) ~= "string" or session_id == "" then
+    return
+  end
+  local spec = type(model) == "table" and model.spec or model
+  local slug = provider_from_spec(spec) or (type(model) == "table" and model.provider or nil)
+  if slug == nil then
+    switch_pending[session_id] = nil
+    current_provider[session_id] = nil
+    if energy.get(session_id).data == nil then
+      maki.ui.status_segment({ id = SEGMENT_ID, session = session_id, remove = true })
+    end
+    return
+  end
+  current_provider[session_id] = slug
+  switch_pending[session_id] = nil
+  publish(session_id, energy.get(session_id), false)
+end
+
+function M.session_focused(session_id)
+  if type(session_id) ~= "string" or session_id == "" then
+    return
+  end
+  current_provider[session_id] = session_provider(session_id)
+  publish(session_id, energy.get(session_id), true)
+end
+
+function M.turn_starting(session_id)
+  if type(session_id) ~= "string" or session_id == "" then
+    return
+  end
+  switch_pending[session_id] = true
+end
+
+function M.turn_finished(session_id)
+  if type(session_id) ~= "string" or session_id == "" then
+    return
+  end
+  switch_pending[session_id] = nil
+  local slug = session_provider(session_id)
+  if slug ~= nil then
+    current_provider[session_id] = slug
+  end
+  publish(session_id, energy.get(session_id), true)
 end
 
 function M.open()

@@ -167,9 +167,9 @@ case("renders_status_and_stale_marker", function()
     totals = {},
     turns = { { request_id = "one", energy_joules = 5 } },
   })
-  eq(ui.status_text({ data = data }), "NW ⚡ 5 J | Σ 5 J")
+  eq(ui.status_text({ data = data }), "NW⚡ 5 J | Σ 5 J")
   data.stale = true
-  eq(ui.status_text({ data = data }), "NW ⚡ 5 J | Σ 5 J ...")
+  eq(ui.status_text({ data = data }), "NW⚡ 5 J | Σ 5 J ...")
   eq(ui.status_text({ loading = true }), "NW energy ...")
   eq(ui.status_text({ error = "failed" }), "NW energy unavailable")
 end)
