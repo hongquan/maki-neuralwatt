@@ -4,4 +4,6 @@ providers = ["neuralwatt"]
 net = true
 env = true
 fs_read = true
+# Not used: silences the startup warning that 'TurnStart' arrives without `text`.
+session_read = true
 net_hosts = ["api.neuralwatt.com"]
