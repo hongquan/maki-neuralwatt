@@ -36,7 +36,11 @@ Select a NeuralWatt model in Maki, or start with:
 maki --model neuralwatt/nw-large
 ```
 
-Energy usage refreshes after each turn. Run `/energy` to open the dashboard:
+Energy usage refreshes after each turn:
+
+![Session energy in the status bar](https://quan-images.b-cdn.net/app-screenshots/maki-neuralwatt/01.png)
+
+Run `/energy` to open the dashboard:
 
 - `r`: refresh usage
 - `q` or `Esc`: close
