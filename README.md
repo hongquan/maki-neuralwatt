@@ -38,12 +38,16 @@ maki --model neuralwatt/nw-large
 
 Energy usage refreshes after each turn:
 
-![Session energy in the status bar](https://quan-images.b-cdn.net/app-screenshots/maki-neuralwatt/01.png)
+![Session energy in the status bar](https://quan-images.b-cdn.net/app-screenshots/maki-neuralwatt/energy.png)
 
 Run `/energy` to open the dashboard:
 
 - `r`: refresh usage
 - `q` or `Esc`: close
+
+This plugin lets show the models that you requested for access personally (which *models.dev* cannot return).
+
+![Preview models](https://quan-images.b-cdn.net/app-screenshots/maki-neuralwatt/personal-enabled-model.png)
 
 `NEURALWATT_BASE_URL` can override the default API URL (`https://api.neuralwatt.com/v1`). Custom hosts must also be allowed in `plugin.toml`.
 
